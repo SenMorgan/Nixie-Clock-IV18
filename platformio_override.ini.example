@@ -1,0 +1,28 @@
+; Copy to platformio_override.ini (git-ignored; it holds passwords) and fill in every *** value.
+; String values need the escaped quotes.
+[override]
+; Password for updates over the air; it is compiled into the firmware and used by the upload.
+ota_password = ***
+ota_host = nixie-clock-iv18.local
+build_flags =
+    ; --- Mandatory ---
+    -D WIFI_SSID=\"***\"
+    -D WIFI_PASSWORD=\"***\"
+    -D MQTT_HOST=\"***\"
+    -D MQTT_PORT=1883
+    ; The broker login is always nixie-clock-iv18.
+    -D MQTT_PASSWORD=\"***\"
+
+    ; --- Optional: delete the leading ";" to change a default ---
+    ; -D WIFI_SSID_2=\"***\"
+    ; -D WIFI_PASSWORD_2=\"***\"
+    ; -D NTP_SERVER=\"pool.ntp.org\"
+    ; POSIX TZ string (default UTC0); daylight saving is automatic. It is a build setting only:
+    ; the clock does not store it, a new value takes effect with the next flash.
+    ; -D TIMEZONE=\"CET-1CEST,M3.5.0,M10.5.0/3\"
+    ; -D DEFAULT_BRIGHTNESS=100
+    ; -D ANIMATIONS=1
+    ; Date shown for 5 s each minute: 0 = never, 1 = DD.MM.YYYY, 2 = MM.DD.YYYY, 3 = YYYY.MM.DD
+    ; -D DATE_STYLE=1
+    ; Seconds without motion before the tube is switched off.
+    ; -D MOTION_TIMEOUT=300

@@ -1,0 +1,2 @@
+* text=auto
+contract/*.json text eol=lf

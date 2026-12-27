@@ -1,0 +1,4 @@
+waivers:
+  - rule: "6.4"
+    contains: cmps.notify
+    reason: A notify entity only sends; Home Assistant gives it no state to read.

@@ -1,0 +1,73 @@
+# What Home Assistant must make of discovery.json (schema: docs/INTERFACES.md of HA-Device-Kit).
+# discovery.json next to this file is written by the native golden test (HAKIT_UPDATE_GOLDEN=1).
+kit_contract: 1
+device_class: M
+slug: nixie-clock-iv18
+device_id: nixie_clock_iv18
+expire_after: 900
+device: {name: IV-18 Clock, manufacturer: SenMorgan (DIY), model: ESP8266 + MAX6921 + IV-18}
+migrated_object_ids:
+  brightness: iv18_clock_brightness
+  animations: iv18_clock_animations
+  message: iv18_clock_display_text
+  notify: iv18_clock_message
+  scroll_interval: iv18_clock_scroll_interval
+  message_duration: iv18_clock_message_duration
+removed: []
+entities:
+  sensor.nixie_clock_iv18_rssi: {key: rssi, device_class: signal_strength, unit: dBm, state_class: measurement, category: diagnostic, enabled: false}
+  sensor.nixie_clock_iv18_restart_reason: {key: restart_reason, device_class: enum, unit: null, state_class: null, category: diagnostic, enabled: true, friendly_name: IV-18 Clock Restart reason}
+  sensor.nixie_clock_iv18_uptime: {key: uptime, device_class: uptime, unit: null, state_class: null, category: diagnostic, enabled: true, friendly_name: IV-18 Clock Uptime}
+state_samples:
+  # The first sample is the string test_boot_sequence_on_the_broker asserts: keep them in step
+  - payload: '{"rssi":-61,"restart_reason":"power_on","uptime":10}'
+    expect: {sensor.nixie_clock_iv18_restart_reason: power_on}
+  - payload: '{"rssi":null,"restart_reason":"software","uptime":86400}'
+    expect: {sensor.nixie_clock_iv18_restart_reason: software}
+controls:
+  number.iv18_clock_brightness:
+    key: brightness
+    category: null
+    friendly_name: IV-18 Clock Brightness
+    states: [{payload: "40", expect: "40"}, {payload: "0", expect: "0"}]
+    commands:
+      - {service: number.set_value, data: {value: 40}, expect_payload: "40"}
+  number.iv18_clock_scroll_interval:
+    key: scroll_interval
+    category: config
+    friendly_name: IV-18 Clock Scroll interval
+    states: [{payload: "300", expect: "300"}]
+    commands:
+      - {service: number.set_value, data: {value: 500}, expect_payload: "500"}
+  number.iv18_clock_message_duration:
+    key: message_duration
+    category: config
+    friendly_name: IV-18 Clock Message duration
+    states: [{payload: "15", expect: "15"}]
+    commands:
+      - {service: number.set_value, data: {value: 60}, expect_payload: "60"}
+  switch.iv18_clock_animations:
+    key: animations
+    category: config
+    friendly_name: IV-18 Clock Animations
+    states: [{payload: "ON", expect: "on"}, {payload: "OFF", expect: "off"}]
+    commands:
+      - {service: switch.turn_on, data: {}, expect_payload: "ON"}
+      - {service: switch.turn_off, data: {}, expect_payload: "OFF"}
+  text.iv18_clock_display_text:
+    key: message
+    category: null
+    friendly_name: IV-18 Clock Display text
+    states: [{payload: "HELLO", expect: "HELLO"}, {payload: "", expect: ""}]
+    commands:
+      - {service: text.set_value, data: {value: "HELLO"}, expect_payload: "HELLO"}
+      - {service: text.set_value, data: {value: ""}, expect_payload: ""}
+  notify.iv18_clock_message:
+    key: notify
+    category: null
+    friendly_name: IV-18 Clock Message
+    commands:
+      - {service: notify.send_message, data: {message: "HELLO"}, expect_topic: nixie-clock-iv18/message/set, expect_payload: "HELLO"}
+      # JSON has to reach the clock byte by byte, not as a re-written dictionary
+      - {service: notify.send_message, data: {message: '{"text": "DOOR OPEN", "blink": true, "duration": 60}'}, expect_topic: nixie-clock-iv18/message/set, expect_payload: '{"text": "DOOR OPEN", "blink": true, "duration": 60}'}
+events: {}
